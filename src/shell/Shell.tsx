@@ -10,6 +10,7 @@ export function Shell({ store, editors }: { store: FileStore; editors: EditorMod
   const [openIds, setOpenIds] = useState<string[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
   const [listOpen, setListOpen] = useState(false)
+  const [message, setMessage] = useState<string | null>(null)
   const filesRef = useRef(files)
   filesRef.current = files
 
@@ -53,6 +54,24 @@ export function Shell({ store, editors }: { store: FileStore; editors: EditorMod
     setFiles((fs) => fs.map((f) => (f.id === id ? next : f)))
   }
 
+  const exportActive = async () => {
+    const cur = openIds.includes(activeId ?? '') ? await store.get(activeId!) : undefined
+    const m = cur && editors.find((e) => e.kind === cur.kind)
+    if (!cur || !m) return
+    try {
+      const blob = await m.exportFile(cur)
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `${cur.name}.${m.extension}`
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+      setMessage(null)
+    } catch {
+      setMessage('書き出しに失敗しました')
+    }
+  }
+
   const tabs = openIds.map((id) => files.find((f) => f.id === id)).filter((f): f is FileRecord => !!f)
   const active = tabs.find((t) => t.id === activeId)
   const mod = active && editors.find((e) => e.kind === active.kind)
@@ -72,6 +91,12 @@ export function Shell({ store, editors }: { store: FileStore; editors: EditorMod
       />
       <main className="shell__main">
         <Tabs tabs={tabs} activeId={activeId} onSelect={setActiveId} onClose={close} />
+        {active && mod && (
+          <div className="shell__actions">
+            <button onClick={exportActive}>書き出し (.{mod.extension})</button>
+          </div>
+        )}
+        {message && <p role="alert" className="shell__message">{message}</p>}
         <div className="shell__editor">
           {active && mod && <mod.Editor key={active.id} record={active} onChange={(c) => saveContent(active.id, c)} onDraft={(c) => store.saveDraft(active.id, c)} />}
           {active && !mod && <p>このファイルを開くエディタがありません。</p>}

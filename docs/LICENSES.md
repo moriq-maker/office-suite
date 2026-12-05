@@ -9,3 +9,4 @@
 | docx | MIT |
 | mammoth | BSD-2-Clause |
 | idb-keyval | Apache-2.0 |
+| jszip (devDependency, tests only) | MIT OR GPL-3.0-or-later (MIT を選択) |
