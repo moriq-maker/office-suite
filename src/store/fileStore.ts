@@ -35,7 +35,7 @@ export function createFileStore(): FileStore {
   return {
     async list() {
       const ks = (await keys()).filter((k) => typeof k === 'string' && k.startsWith(PREFIX))
-      const recs = (await getMany<FileRecord>(ks)).filter(Boolean)
+      const recs = (await getMany<FileRecord>(ks)).filter((r): r is FileRecord => !!r)
       return recs.sort((a, b) => b.updatedAt - a.updatedAt)
     },
     get: (id) => get<FileRecord>(key(id)),
