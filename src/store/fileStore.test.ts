@@ -1,0 +1,54 @@
+import { describe, it, expect, vi } from 'vitest'
+import * as idb from 'idb-keyval'
+import { createFileStore, StorageError } from './fileStore'
+
+vi.mock('idb-keyval', async (importOriginal) => {
+  const orig = await importOriginal<typeof import('idb-keyval')>()
+  return { ...orig, set: vi.fn(orig.set) }
+})
+
+describe('FileStore', () => {
+  it('create then get returns the same content', async () => {
+    const store = createFileStore()
+    const rec = await store.create('doc', 'メモ', { a: 1 })
+    const got = await store.get(rec.id)
+    expect(got?.name).toBe('メモ')
+    expect(got?.kind).toBe('doc')
+    expect(got?.content).toEqual({ a: 1 })
+  })
+
+  it('list returns newest updatedAt first', async () => {
+    const store = createFileStore()
+    const a = await store.create('doc', 'A', 1)
+    await new Promise((r) => setTimeout(r, 5))
+    const b = await store.create('doc', 'B', 2)
+    const ids = (await store.list()).map((r) => r.id)
+    expect(ids.indexOf(b.id)).toBeLessThan(ids.indexOf(a.id))
+  })
+
+  it('save updates content and bumps updatedAt', async () => {
+    const store = createFileStore()
+    const rec = await store.create('doc', 'A', 'old')
+    await new Promise((r) => setTimeout(r, 5))
+    await store.save({ ...rec, content: 'new' })
+    const got = await store.get(rec.id)
+    expect(got?.content).toBe('new')
+    expect(got!.updatedAt).toBeGreaterThan(rec.updatedAt)
+  })
+
+  it('remove makes get return undefined', async () => {
+    const store = createFileStore()
+    const rec = await store.create('doc', 'A', 1)
+    await store.remove(rec.id)
+    expect(await store.get(rec.id)).toBeUndefined()
+    expect((await store.list()).some((r) => r.id === rec.id)).toBe(false)
+  })
+
+  it('save failure throws StorageError and keeps the stored record', async () => {
+    const store = createFileStore()
+    const rec = await store.create('doc', 'A', 'kept')
+    vi.mocked(idb.set).mockRejectedValueOnce(new DOMException('full', 'QuotaExceededError'))
+    await expect(store.save({ ...rec, content: 'lost' })).rejects.toBeInstanceOf(StorageError)
+    expect((await store.get(rec.id))?.content).toBe('kept')
+  })
+})
