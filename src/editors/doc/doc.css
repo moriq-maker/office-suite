@@ -1,0 +1,11 @@
+.doc-editor { display: flex; flex-direction: column; height: 100%; }
+.doc-toolbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; border-bottom: 1px solid #ddd; background: #fafafa; }
+.doc-toolbar button { min-width: 36px; min-height: 36px; }
+.doc-toolbar button.is-active { background: #d2e3fc; }
+.doc-editor__page { flex: 1; overflow: auto; padding: 16px; }
+.doc-editor__page .ProseMirror { max-width: 800px; min-height: 60vh; margin: 0 auto; padding: 16px; background: #fff; box-shadow: 0 0 4px rgba(0,0,0,.15); outline: none; font-family: 'Yu Gothic', 'Hiragino Sans', system-ui, sans-serif; line-height: 1.7; }
+.doc-editor__page .ProseMirror table { border-collapse: collapse; width: 100%; }
+.doc-editor__page .ProseMirror td, .doc-editor__page .ProseMirror th { border: 1px solid #999; padding: 4px 8px; min-width: 2em; vertical-align: top; }
+.doc-editor__page .ProseMirror img { max-width: 100%; height: auto; }
+.doc-editor__status { padding: 4px 12px; font-size: 0.8em; color: #666; border-top: 1px solid #ddd; }
+.doc-editor__status--error { color: #b00020; }

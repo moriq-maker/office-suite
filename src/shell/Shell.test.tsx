@@ -18,6 +18,7 @@ function memoryStore(initial: FileRecord[] = []): FileStore {
     },
     save: async (rec) => void m.set(rec.id, rec),
     remove: async (id) => void m.delete(id),
+    saveDraft: vi.fn(),
   }
 }
 
@@ -92,5 +93,18 @@ describe('Shell', () => {
     expect(screen.queryByRole('button', { name: /新規 表/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /新規 スライド/ })).not.toBeInTheDocument()
     expect(within(document.body).getAllByRole('button', { name: /^新規/ })).toHaveLength(1)
+  })
+
+  it('passes editor drafts to store.saveDraft for that file', async () => {
+    const user = userEvent.setup()
+    const store = memoryStore([rec('a', 'A')])
+    const draftModule: EditorModule = {
+      ...docModule,
+      Editor: ({ onDraft }) => <button onClick={() => onDraft('typed')}>type</button>,
+    }
+    render(<Shell store={store} editors={[draftModule]} />)
+    await user.click(await screen.findByRole('button', { name: '開く A' }))
+    await user.click(screen.getByRole('button', { name: 'type' }))
+    expect(store.saveDraft).toHaveBeenCalledWith('a', 'typed')
   })
 })

@@ -73,7 +73,7 @@ export function Shell({ store, editors }: { store: FileStore; editors: EditorMod
       <main className="shell__main">
         <Tabs tabs={tabs} activeId={activeId} onSelect={setActiveId} onClose={close} />
         <div className="shell__editor">
-          {active && mod && <mod.Editor key={active.id} record={active} onChange={(c) => saveContent(active.id, c)} />}
+          {active && mod && <mod.Editor key={active.id} record={active} onChange={(c) => saveContent(active.id, c)} onDraft={(c) => store.saveDraft(active.id, c)} />}
           {active && !mod && <p>このファイルを開くエディタがありません。</p>}
           {!active && <p className="shell__empty">左の「新規」からファイルを作成してください。</p>}
         </div>

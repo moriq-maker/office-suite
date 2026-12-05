@@ -8,7 +8,11 @@ export interface EditorModule {
   label: string
   extension: string
   emptyContent(): unknown
-  Editor: FC<{ record: FileRecord; onChange(content: unknown): Promise<void> }>
+  Editor: FC<{
+    record: FileRecord
+    onChange(content: unknown): Promise<void>
+    onDraft(content: unknown): void
+  }>
   exportFile(record: FileRecord): Promise<Blob>
   importFile(file: File): Promise<unknown>
 }

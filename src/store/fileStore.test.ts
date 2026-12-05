@@ -51,4 +51,33 @@ describe('FileStore', () => {
     await expect(store.save({ ...rec, content: 'lost' })).rejects.toBeInstanceOf(StorageError)
     expect((await store.get(rec.id))?.content).toBe('kept')
   })
+
+  it('a draft is returned by get and list until a real save clears it', async () => {
+    const store = createFileStore()
+    const rec = await store.create('doc', 'A', 'saved')
+    store.saveDraft(rec.id, 'draft')
+    expect((await store.get(rec.id))?.content).toBe('draft')
+    expect((await store.list()).find((r) => r.id === rec.id)?.content).toBe('draft')
+    await store.save({ ...rec, content: 'saved2' })
+    expect((await store.get(rec.id))?.content).toBe('saved2')
+  })
+
+  it('remove also discards the draft', async () => {
+    const store = createFileStore()
+    const rec = await store.create('doc', 'A', 'x')
+    store.saveDraft(rec.id, 'draft')
+    await store.remove(rec.id)
+    expect(localStorage.getItem('draft:' + rec.id)).toBeNull()
+  })
+
+  it('saveDraft never throws when localStorage is full', async () => {
+    const store = createFileStore()
+    const rec = await store.create('doc', 'A', 'x')
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+    expect(() => store.saveDraft(rec.id, 'big')).not.toThrow()
+    spy.mockRestore()
+    expect((await store.get(rec.id))?.content).toBe('x')
+  })
 })
