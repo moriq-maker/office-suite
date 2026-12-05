@@ -82,4 +82,21 @@ describe('FileStore', () => {
     spy.mockRestore()
     expect((await store.get(rec.id))?.content).toBe('x')
   })
+
+  it('a draft written while a save is in flight survives that save', async () => {
+    const store = createFileStore()
+    const rec = await store.create('doc', 'A', 'v0')
+    const saving = store.save({ ...rec, content: 'v1' })
+    store.saveDraft(rec.id, 'v2') // typed while v1 is still being written
+    await saving
+    expect((await store.get(rec.id))?.content).toBe('v2')
+  })
+
+  it('a draft left by an earlier session is cleared by the next successful save', async () => {
+    const store = createFileStore()
+    const rec = await store.create('doc', 'A', 'saved')
+    localStorage.setItem('draft:' + rec.id, JSON.stringify({ content: 'stale', seq: 1 }))
+    await store.save({ ...rec, content: 'saved2' })
+    expect((await store.get(rec.id))?.content).toBe('saved2')
+  })
 })

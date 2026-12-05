@@ -32,10 +32,15 @@ const PREFIX = 'file:'
 const key = (id: string) => PREFIX + id
 const draftKey = (id: string) => 'draft:' + id
 
-function readDraft(id: string): { content: unknown } | undefined {
+// Ordering for drafts: starts at session start (µs) so drafts from earlier sessions are always older,
+// and increments per draft so one written during an in-flight save is strictly newer than that save.
+let lastSeq = Date.now() * 1000
+const nextSeq = () => ++lastSeq
+
+function readDraft(id: string): { content: unknown; seq: number } | undefined {
   try {
     const raw = localStorage.getItem(draftKey(id))
-    return raw ? (JSON.parse(raw) as { content: unknown }) : undefined
+    return raw ? (JSON.parse(raw) as { content: unknown; seq: number }) : undefined
   } catch {
     return undefined
   }
@@ -48,10 +53,12 @@ function withDraft(rec: FileRecord | undefined): FileRecord | undefined {
 }
 
 async function write(rec: FileRecord): Promise<void> {
+  const mark = lastSeq // drafts newer than this were typed after the save began and must survive it
   try {
     await set(key(rec.id), rec)
     try {
-      localStorage.removeItem(draftKey(rec.id))
+      const d = readDraft(rec.id)
+      if (!d || d.seq <= mark) localStorage.removeItem(draftKey(rec.id))
     } catch {
       /* ignore */
     }
@@ -85,7 +92,7 @@ export function createFileStore(): FileStore {
     },
     saveDraft(id, content) {
       try {
-        localStorage.setItem(draftKey(id), JSON.stringify({ content, at: Date.now() }))
+        localStorage.setItem(draftKey(id), JSON.stringify({ content, seq: nextSeq() }))
       } catch {
         /* best effort: quota or privacy mode */
       }
