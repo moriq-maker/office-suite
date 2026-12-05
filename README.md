@@ -1,32 +1,34 @@
-# React + TypeScript + Vite
+# オールインワン・オフィス(個人用)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+文書(Word相当)・表計算・スライドを1つの画面で使う、無料の個人用Webアプリ。サーバー不要で、データはブラウザ内(IndexedDB)に保存されます。
 
-Currently, two official plugins are available:
+## 現在できること(フェーズ1: 文書)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- ファイル一覧とタブ、新規作成・削除
+- 文書エディタ: 太字/斜体/下線、見出し、箇条書き、番号付き、表、画像、文字揃え
+- 自動保存(タブを閉じる・リロード直後でも直前の編集を保持)
+- `.docx` の読み込み・書き出し(基本的な書式のみ。複雑なファイルは崩れることがあります)
+- 印刷 → ブラウザの「PDFとして保存」でPDF出力
+- スマホ幅(375px)対応
 
-## React Compiler
+表計算・スライドはこれから(別計画)。
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 使い方
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev        # 開発サーバー
+npm test           # 単体テスト
+npm run test:e2e   # ビルドして実ブラウザ(Chromium)で確認
+npm run build      # dist/ を生成
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## 公開(無料)
+
+`npm run build` で出来る `dist/` は静的ファイルだけなので、無料の静的ホスティング(GitHub Pages、Vercel、Netlify、Cloudflare Pages など)にそのまま置けます。`base: './'` なのでサブパスでも動きます。
+
+データは各端末のブラウザ内にだけ保存されます。端末間の同期はありません(バックアップは `.docx` で書き出してください)。
+
+## ライセンス
+
+使っている部品は MIT / Apache-2.0 / BSD のみ。一覧は `docs/LICENSES.md`。
