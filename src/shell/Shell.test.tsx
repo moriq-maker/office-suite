@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Shell } from './Shell'
-import type { EditorModule } from '../editors/types'
+import { ImportError, type EditorModule } from '../editors/types'
 import type { DocKind, FileRecord, FileStore } from '../store/fileStore'
 
 function memoryStore(initial: FileRecord[] = []): FileStore {
@@ -134,5 +134,27 @@ describe('Shell', () => {
     await user.click(await screen.findByRole('button', { name: '開く A' }))
     await user.click(screen.getByRole('button', { name: '書き出し (.docx)' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('書き出しに失敗しました')
+  })
+
+  it('importing a file creates and opens a file named after it', async () => {
+    const user = userEvent.setup()
+    const importFile = vi.fn(async () => ({ imported: true }))
+    const store = memoryStore()
+    render(<Shell store={store} editors={[{ ...docModule, importFile }]} />)
+    await user.upload(await screen.findByLabelText('インポートするファイル'), new File(['x'], 'メモ.docx'))
+    expect(await screen.findByRole('tab', { name: 'メモ' })).toBeInTheDocument()
+    expect(importFile).toHaveBeenCalledTimes(1)
+    expect((await store.list())[0]).toMatchObject({ name: 'メモ', kind: 'doc', content: { imported: true } })
+  })
+
+  it('a failed import shows the message and creates no file', async () => {
+    const user = userEvent.setup()
+    const store = memoryStore()
+    const bad = { ...docModule, importFile: async () => { throw new ImportError('docxとして読み込めません') } }
+    render(<Shell store={store} editors={[bad]} />)
+    await user.upload(await screen.findByLabelText('インポートするファイル'), new File(['x'], 'bad.docx'))
+    expect(await screen.findByRole('alert')).toHaveTextContent('docxとして読み込めません')
+    expect(await store.list()).toHaveLength(0)
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
   })
 })

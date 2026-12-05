@@ -1,4 +1,5 @@
 import type { FileRecord } from '../store/fileStore'
+import type { ReactNode } from 'react'
 import type { EditorModule } from '../editors/types'
 
 export function FileList(props: {
@@ -8,6 +9,7 @@ export function FileList(props: {
   onNew(kind: EditorModule['kind']): void
   onOpen(id: string): void
   onDelete(id: string): void
+  importSlot?: ReactNode
 }) {
   const labelOf = (kind: string) => props.editors.find((e) => e.kind === kind)?.label ?? kind
   return (
@@ -18,6 +20,7 @@ export function FileList(props: {
             新規 {e.label}
           </button>
         ))}
+        {props.importSlot}
       </div>
       <ul>
         {props.files.map((f) => (

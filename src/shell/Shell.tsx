@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { DocKind, FileRecord, FileStore } from '../store/fileStore'
-import type { EditorModule } from '../editors/types'
+import { ImportError, type EditorModule } from '../editors/types'
 import { FileList } from './FileList'
 import { Tabs } from './Tabs'
+import { ImportButton } from './ImportButton'
 import './shell.css'
 
 export function Shell({ store, editors }: { store: FileStore; editors: EditorModule[] }) {
@@ -36,6 +37,22 @@ export function Shell({ store, editors }: { store: FileStore; editors: EditorMod
     const rec = await store.create(kind, `無題の${mod.label}`, mod.emptyContent())
     setFiles((fs) => [rec, ...fs])
     open(rec.id)
+  }
+
+  const importFile = async (file: File) => {
+    const dot = file.name.lastIndexOf('.')
+    const ext = dot >= 0 ? file.name.slice(dot + 1).toLowerCase() : ''
+    const mod = editors.find((e) => e.extension === ext)
+    if (!mod) return setMessage('未対応のファイル形式です')
+    try {
+      const content = await mod.importFile(file)
+      const rec = await store.create(mod.kind, file.name.slice(0, dot), content)
+      setFiles((fs) => [rec, ...fs])
+      open(rec.id)
+      setMessage(null)
+    } catch (e) {
+      setMessage(e instanceof ImportError ? e.message : 'ファイルを読み込めませんでした')
+    }
   }
 
   const remove = async (id: string) => {
@@ -82,6 +99,7 @@ export function Shell({ store, editors }: { store: FileStore; editors: EditorMod
         ファイル
       </button>
       <FileList
+        importSlot={<ImportButton accept={editors.map((e) => '.' + e.extension).join(',')} onFile={importFile} />}
         files={files}
         editors={editors}
         activeId={activeId}

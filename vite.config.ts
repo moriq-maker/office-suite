@@ -5,6 +5,10 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   base: './',
   plugins: [react()],
+  resolve: {
+    // vitest resolves the Node build of mammoth, which ignores `arrayBuffer`; the app uses the browser build.
+    alias: process.env.VITEST ? { mammoth: 'mammoth/mammoth.browser.js' } : {},
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['src/test/setup.ts'],
