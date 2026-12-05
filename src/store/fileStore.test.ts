@@ -48,7 +48,9 @@ describe('FileStore', () => {
     const store = createFileStore()
     const rec = await store.create('doc', 'A', 'kept')
     vi.mocked(idb.set).mockRejectedValueOnce(new DOMException('full', 'QuotaExceededError'))
-    await expect(store.save({ ...rec, content: 'lost' })).rejects.toBeInstanceOf(StorageError)
+    const err = await store.save({ ...rec, content: 'lost' }).catch((e) => e)
+    expect(err).toBeInstanceOf(StorageError)
+    expect(err.quota).toBe(true)
     expect((await store.get(rec.id))?.content).toBe('kept')
   })
 

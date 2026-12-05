@@ -10,7 +10,13 @@ export interface FileRecord {
   updatedAt: number
 }
 
-export class StorageError extends Error {}
+export class StorageError extends Error {
+  readonly quota: boolean
+  constructor(message: string, quota = false) {
+    super(message)
+    this.quota = quota
+  }
+}
 
 export interface FileStore {
   list(): Promise<FileRecord[]>
@@ -50,7 +56,8 @@ async function write(rec: FileRecord): Promise<void> {
       /* ignore */
     }
   } catch (e) {
-    throw new StorageError(e instanceof Error ? e.message : '保存に失敗しました')
+    const err = e as { name?: string; message?: string }
+    throw new StorageError(err?.message || '保存に失敗しました', err?.name === 'QuotaExceededError')
   }
 }
 

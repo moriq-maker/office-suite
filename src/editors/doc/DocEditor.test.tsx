@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import type { Editor } from '@tiptap/react'
 import type { JSONContent } from '@tiptap/core'
 import { DocEditor } from './DocEditor'
-import type { FileRecord } from '../../store/fileStore'
+import { StorageError, type FileRecord } from '../../store/fileStore'
 
 const record: FileRecord = {
   id: '1', kind: 'doc', name: 'T', updatedAt: 1,
@@ -62,6 +62,19 @@ describe('DocEditor', () => {
       act(() => { editor.commands.insertContent('x') })
       await act(async () => { await vi.advanceTimersByTimeAsync(900) })
       expect(screen.getByText(/保存エラー/)).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('quota failure shows 容量不足 and keeps the content in the editor', async () => {
+    const { editor } = await setup(vi.fn().mockRejectedValue(new StorageError('full', true)))
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      act(() => { editor.commands.insertContent('大事な文章') })
+      await act(async () => { await vi.advanceTimersByTimeAsync(900) })
+      expect(screen.getByText(/容量不足のため保存できません/)).toBeInTheDocument()
+      expect(editor.getText()).toContain('大事な文章')
     } finally {
       vi.useRealTimers()
     }

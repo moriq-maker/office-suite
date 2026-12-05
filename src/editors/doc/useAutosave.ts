@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { StorageError } from '../../store/fileStore'
 
 export type SaveStatus = 'saved' | 'saving' | 'error'
 
@@ -29,11 +30,11 @@ export function useAutosave(opts: {
         await saveRef.current(p.content)
         setStatus(pending.current ? 'saving' : 'saved')
         setErrorMessage(undefined)
-      } catch {
+      } catch (e) {
         // keep the content so a later flush (e.g. pagehide) retries it, unless newer content arrived
         pending.current ??= p
         setStatus('error')
-        setErrorMessage('保存できませんでした')
+        setErrorMessage(e instanceof StorageError && e.quota ? '容量不足のため保存できません' : '保存できませんでした')
       }
     })
     return chain.current

@@ -4,6 +4,7 @@ import { docExtensions } from './extensions'
 import { Toolbar } from './Toolbar'
 import { useAutosave } from './useAutosave'
 import './doc.css'
+import './print.css'
 
 export function DocEditor(props: {
   record: FileRecord

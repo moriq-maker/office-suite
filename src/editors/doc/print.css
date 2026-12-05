@@ -1,0 +1,9 @@
+@media print {
+  .shell__toggle, .file-list, .tabs, .shell__actions, .shell__message,
+  .doc-toolbar, .doc-editor__status { display: none !important; }
+  .shell { display: block; height: auto; }
+  .shell__main, .shell__editor, .doc-editor, .doc-editor__page { display: block; height: auto; overflow: visible; padding: 0; }
+  .doc-editor__page .ProseMirror { max-width: none; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+  .doc-editor__page .ProseMirror img { max-width: 100%; page-break-inside: avoid; }
+  .doc-editor__page .ProseMirror tr { page-break-inside: avoid; }
+}
