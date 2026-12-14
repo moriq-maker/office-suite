@@ -13,6 +13,17 @@
 
 表計算・スライドはこれから(別計画)。
 
+## 技術構成
+
+| 区分 | 技術 |
+|---|---|
+| UI | React / TypeScript / Vite |
+| 文書エディタ | Tiptap |
+| `.docx` の読み込み・書き出し | mammoth(読み込み)/ docx(書き出し) |
+| 保存 | IndexedDB(idb-keyval) |
+| テスト | Vitest + Testing Library(単体)/ Vitest + Playwright(実ブラウザ) |
+| 静的解析 | oxlint |
+
 ## 使い方
 
 ```bash
@@ -20,7 +31,20 @@ npm install
 npm run dev        # 開発サーバー
 npm test           # 単体テスト
 npm run test:e2e   # ビルドして実ブラウザ(Chromium)で確認
+npm run lint       # 静的解析
 npm run build      # dist/ を生成
+```
+
+## ディレクトリ構成
+
+```text
+src/
+├── shell/        ファイル一覧・タブなどの外枠
+├── editors/      エディタ本体(現在は doc = 文書)
+│   └── doc/      Tiptap の設定、.docx の入出力、自動保存、印刷用CSS
+└── store/        ファイルの保存(IndexedDB)
+e2e/              実ブラウザでの確認(スマホ幅など)
+docs/             設計書・実装計画・ライセンス一覧
 ```
 
 ## 公開(無料)
